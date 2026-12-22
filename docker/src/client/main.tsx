@@ -25,7 +25,7 @@ type WeatherConditionResponse = { retrievedAt: string; category: WeatherCategory
 type DashboardWeatherValues = { settings: WeatherSettingsModel; values: Record<WeatherSettingId, { value: string | number | boolean | null; units: string; available: boolean }> };
 type NotificationTimeout = "never" | "1" | "2" | "5" | "10" | "30" | "60" | "300" | "900" | "1800";
 type TransientNotification = { id: string; message: string; source: "system"; status: "active" | "dismissed" | "expired"; createdAt: number };
-type GeneralSettings = { language: string; dateFormat: string; timeFormat: "24h" | "12h"; firstDayOfWeek: "monday" | "sunday"; notificationTimeout: NotificationTimeout; installationName: string };
+type GeneralSettings = { language: string; dateFormat: string; timeFormat: "24h" | "12h"; firstDayOfWeek: "monday" | "sunday"; notificationTimeout: NotificationTimeout; installationName: string; tutorialCompleted?: boolean };
 type NotificationConfigEditor = { schemaVersion: 1; id: string; title: string; notificationTitle?: string; message: string; severity: "critical" | "warning" | "info"; enabled: boolean; testOnly?: boolean; timeoutMs?: number; condition: any };
 type ScheduleEditorValue = { type: "schedule"; configured: false; weekdays: [] } | { type: "schedule"; weekdays: number[]; startTime: string; endTime: string; timeZone?: string };
 type NotificationSourceCatalog = { retrievedAt: string; zones: { id: string; name: string; parent: string | null }[]; devices: { id: string; name: string; zone: string | null; available: boolean; capabilities: { id: string; title: string; type: "number" | "boolean" | "string"; units: string }[] }[]; variables: { id: string; name: string; type: "number" | "boolean" | "string" }[] };
@@ -2275,9 +2275,98 @@ function QuickActionsSettingsPage({ locale, t, onNavigate, onDirtyChange }: { lo
   </div>;
 }
 
+type TutorialStepId = "overview" | "clock" | "weather" | "measurements" | "actions" | "notifications";
+const tutorialSteps: Array<{ id: TutorialStepId; icon: string; highlight: TutorialStepId | null }> = [
+  { id: "overview", icon: "mdi-school-outline", highlight: null },
+  { id: "clock", icon: "mdi-clock-outline", highlight: "clock" },
+  { id: "weather", icon: "mdi-weather-partly-cloudy", highlight: "weather" },
+  { id: "measurements", icon: "mdi-thermometer", highlight: "measurements" },
+  { id: "actions", icon: "mdi-lightning-bolt-outline", highlight: "actions" },
+  { id: "notifications", icon: "mdi-bell-outline", highlight: "notifications" },
+];
+
+/** Areas of the example screenshot (1920 x 1032 px) that each step explains. */
+const tutorialShotSize = { width: 1920, height: 1032 };
+const tutorialShotAreas: Record<TutorialStepId, [number, number, number, number] | null> = {
+  overview: null,
+  clock: [26, 113, 765, 430],
+  weather: [26, 447, 382, 584],
+  measurements: [26, 601, 765, 916],
+  actions: [784, 113, 1893, 430],
+  notifications: [784, 447, 1893, 1005],
+};
+
+function TutorialShot({ locale, highlight }: { locale: string; highlight: TutorialStepId | null }) {
+  const t = (key: string) => translate(locale, key);
+  const area = highlight ? tutorialShotAreas[highlight] : null;
+  const percent = (value: number, total: number) => (value / total * 100) + "%";
+  return (
+    <div className="tutorial-shot">
+      <img src="/tutorial/dashboard-example.png" alt={t("tutorial.shot.alt")} width={tutorialShotSize.width} height={tutorialShotSize.height} />
+      {area && <span className="tutorial-shot-highlight" aria-hidden="true" style={{
+        left: percent(area[0], tutorialShotSize.width),
+        top: percent(area[1], tutorialShotSize.height),
+        width: percent(area[2] - area[0], tutorialShotSize.width),
+        height: percent(area[3] - area[1], tutorialShotSize.height),
+      }} />}
+    </div>
+  );
+}
+
+/** First-run tutorial shown on the settings page. Closing it, in any way, marks it as seen. */
+function TutorialDialog({ locale, onClose }: { locale: string; onClose: () => void }) {
+  const t = (key: string) => translate(locale, key);
+  const [index, setIndex] = React.useState(0);
+  const step = tutorialSteps[index];
+  const last = index === tutorialSteps.length - 1;
+  return (
+    <div className="tutorial-overlay" role="presentation">
+      <section className="tutorial-dialog" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+        <header className="tutorial-header">
+          <span className={"mdi " + step.icon + " tutorial-icon"} aria-hidden="true" />
+          <div>
+            <p className="tutorial-label">{t("tutorial.label")}</p>
+            <h2 id="tutorial-title">{t("tutorial." + step.id + ".title")}</h2>
+            <p className="tutorial-subtitle">{t("tutorial." + step.id + ".subtitle")}</p>
+          </div>
+          <span className="tutorial-progress">{t("tutorial.progress").replace("{current}", String(index + 1)).replace("{total}", String(tutorialSteps.length))}</span>
+          <button type="button" className="tutorial-close settings-interactive" aria-label={t("tutorial.close")} onClick={onClose}><span className="mdi mdi-close" aria-hidden="true" /></button>
+        </header>
+        <div className={"tutorial-body" + (step.id === "overview" ? " is-overview" : "")}>
+          <p className="tutorial-text">{t("tutorial." + step.id + ".text")}</p>
+          <TutorialShot locale={locale} highlight={step.highlight} />
+        </div>
+        <footer className="tutorial-footer">
+          <div className="tutorial-dots" aria-hidden="true">{tutorialSteps.map((item, position) => <span key={item.id} className={position === index ? "is-active" : ""} />)}</div>
+          <div className="tutorial-actions">
+            <button type="button" className="secondary-button settings-interactive" onClick={onClose}>{t("tutorial.skip")}</button>
+            {index > 0 && <button type="button" className="secondary-button settings-interactive" onClick={() => setIndex(index - 1)}>{t("tutorial.back")}</button>}
+            <button type="button" className="primary-button settings-interactive" onClick={() => last ? onClose() : setIndex(index + 1)}>{last ? t("tutorial.finish") : t("tutorial.next")}</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+  );
+}
+
 function GeneralSettingsPage({ onBack, initialPage, onNavigate, onDirtyChange }: { onBack: () => void; initialPage: "general" | "quick-actions" | "notifications" | "measurement-tiles" | "weather"; onNavigate: (path: string) => void; onDirtyChange: (dirty: boolean) => void }) {
   const [page, setPage] = React.useState<"general" | "quick-actions" | "notifications" | "measurement-tiles" | "weather">(initialPage);
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
+  const [tutorialOpen, setTutorialOpen] = React.useState(false);
+  // Closing the tutorial in any way marks it as seen on the server, so it is not shown again on the next visit.
+  const finishTutorial = async () => {
+    setTutorialOpen(false);
+    try {
+      const current = await fetch("/api/settings/general").then(r => r.ok ? r.json() as Promise<GeneralSettings> : Promise.reject(new Error("settings.loadError")));
+      const response = await fetch("/api/settings/general", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...current, tutorialCompleted: true }) });
+      if (response.ok) {
+        setSettings(value => ({ ...value, tutorialCompleted: true }));
+        setSaved(value => ({ ...value, tutorialCompleted: true }));
+      }
+    } catch {
+      // If the flag could not be saved, the tutorial opens again on the next visit.
+    }
+  };
   const [notificationDirty, setNotificationDirty] = React.useState(false);
   const [weatherDirty, setWeatherDirty] = React.useState(false);
   const [quickActionDirty, setQuickActionDirty] = React.useState(false);
@@ -2361,6 +2450,7 @@ function GeneralSettingsPage({ onBack, initialPage, onNavigate, onDirtyChange }:
     ]).then(([prefs, system, homey]) => {
       if (!active) return;
       setSettings(prefs); setSaved(prefs); setStatus(system);
+      if (!prefs.tutorialCompleted) setTutorialOpen(true);
       setHomeyAddress(homey.address); setSavedHomeyAddress(homey.address); setHomeyTokenConfigured(homey.tokenConfigured);
       setHomeyCardOpen(system.homey.state !== "online");
     }).catch(error => { if (active) setMessage(error instanceof Error ? translate(locale, error.message) : translate(locale, "settings.loadDataError")); })
@@ -2513,6 +2603,11 @@ function GeneralSettingsPage({ onBack, initialPage, onNavigate, onDirtyChange }:
           <div className="status-row"><span className="status-check ok">✓</span><span>{t("settings.dashboardService")}</span><strong className="status-pill ok">{t("settings.running")}</strong><span className="status-detail">v{status?.version ?? "—"} (Docker)</span></div>
           <div className="status-row"><span className="status-check ok">✓</span><span>{t("settings.system")}</span><strong className="status-pill ok">{t("settings.healthy")}</strong><span className="status-detail">{t("settings.uptime")} {uptime(status?.uptimeSeconds)}</span></div>
         </div>
+      </section>
+      {tutorialOpen && <TutorialDialog locale={locale} onClose={() => void finishTutorial()} />}
+      <section className="settings-card tutorial-card">
+        <h2><span className="mdi mdi-school-outline" aria-hidden="true"/> {t("tutorial.label")}</h2>
+        <button type="button" className="secondary-button settings-interactive" onClick={() => setTutorialOpen(true)}>{t("tutorial.reopen")}</button>
       </section>
       <section className="settings-card installation-name-card">
         <h2><span className="mdi mdi-identifier" aria-hidden="true"/> {t("settings.installationIdentity")}</h2>

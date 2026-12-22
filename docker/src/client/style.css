@@ -301,7 +301,7 @@ body {
 .weather-card {
   flex: 0 0 auto; min-height: 0; height: auto;
   padding: clamp(16px, 1.55vw, 24px); display: flex; flex-direction: column;
-  justify-content: flex-start; align-self: start;
+  justify-content: flex-start; align-self: stretch; /* full column width, so it matches the clock card in every language */
 }
 .weather-main { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; flex: 0 0 auto; }
 
@@ -2055,3 +2055,29 @@ button { border-radius: var(--shape-radius-button); }
 .settings-status-info, .notification-severity-control .severity-info {
   background:var(--color-info-background); border-color:var(--color-info-border); color:var(--color-info-text);
 }
+
+/* First-run tutorial. Colours come only from the settings tokens. */
+.tutorial-overlay { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:24px; background:var(--color-overlay-backdrop); }
+.tutorial-dialog { width:min(1040px, 88vw); max-height:86vh; display:flex; flex-direction:column; gap:18px; padding:26px 30px; overflow:auto; border:1px solid var(--settings-surface-border); border-radius:var(--settings-radius-card); background:var(--settings-surface-background); }
+.tutorial-header { display:flex; align-items:flex-start; gap:16px; }
+.tutorial-header > div { flex:1; min-width:0; }
+.tutorial-icon { font-size:40px; color:var(--settings-heading-icon); }
+.tutorial-label { margin:0; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--settings-heading-icon); }
+.tutorial-header h2 { margin:2px 0 4px; font-size:26px; }
+.tutorial-subtitle, .tutorial-text { margin:0; font-size:16px; color:var(--settings-description-text); line-height:1.5; }
+.tutorial-progress { font-size:14px; color:var(--settings-description-text); white-space:nowrap; }
+.tutorial-close { width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; border-radius:var(--shape-radius-button); border:1px solid var(--settings-button-secondary-border); background:var(--settings-button-secondary-background); color:var(--settings-button-secondary-text); cursor:pointer; }
+.tutorial-body { display:grid; grid-template-columns:minmax(220px, 1fr) minmax(320px, 1.6fr); gap:28px; align-items:center; }
+.tutorial-body.is-overview { grid-template-columns:1fr; justify-items:center; text-align:center; }
+.tutorial-body.is-overview .tutorial-text { max-width:640px; }
+.tutorial-shot { position:relative; width:100%; border-radius:var(--settings-radius-card); overflow:hidden; border:1px solid var(--settings-border-soft); }
+.tutorial-body.is-overview .tutorial-shot { width:min(100%, 760px); }
+.tutorial-shot img { display:block; width:100%; height:auto; }
+.tutorial-shot-highlight { position:absolute; border-radius:var(--shape-radius-button); border:3px solid var(--settings-accent-border); box-shadow:0 0 0 4px var(--settings-accent-border); pointer-events:none; }
+.tutorial-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.tutorial-dots { display:flex; gap:8px; }
+.tutorial-dots span { width:9px; height:9px; border-radius:var(--shape-radius-pill); background:var(--settings-divider); }
+.tutorial-dots span.is-active { background:var(--settings-accent-border); }
+.tutorial-actions { display:flex; gap:10px; flex-wrap:wrap; }
+.tutorial-card h2 { margin-bottom:12px; }
+@media (max-width: 820px) { .tutorial-body { grid-template-columns:1fr; } }
