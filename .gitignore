@@ -8,3 +8,6 @@ coverage/
 .DS_Store
 # Runtime data (contains the settings session key)
 docker/data/
+
+# Copied from the blockly package before each build
+docker/public/blockly-media/

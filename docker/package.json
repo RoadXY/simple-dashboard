@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:server\" \"npm:dev:client\"",
+    "predev": "node scripts/copy-blockly-media.mjs",
+    "prebuild": "node scripts/copy-blockly-media.mjs",
     "dev:server": "tsx watch src/server/index.ts",
     "dev:client": "vite --host 0.0.0.0",
     "build": "vite build && tsc -p tsconfig.server.json",
