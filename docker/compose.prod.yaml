@@ -16,7 +16,8 @@ services:
       MDNS_ENABLED: ${MDNS_ENABLED:-true}
     network_mode: host
     volumes:
-      - dashboard_data:/app/data
+      # A Docker volume by default. Set DATA_PATH to store the data in a host directory instead.
+      - ${DATA_PATH:-dashboard_data}:/app/data
     restart: unless-stopped
 
 volumes:

@@ -89,7 +89,7 @@ The Homey API token needs the `homey.logic.readonly` scope to read Logic variabl
 
 ## 4. Persistent data
 
-In production everything persistent is in the Docker volume `dashboard_data` (named `simple_dashboard_dashboard_data` on the server), mounted at `/app/data`.
+In production everything persistent is in the Docker volume `dashboard_data` (named `simple_dashboard_dashboard_data` on the server), mounted at `/app/data`. To keep the data in a host directory, set `DATA_PATH` (in Portainer: a stack environment variable) to an absolute path. Create that directory first and give it to user 1000, the user in the container (`chown 1000:1000`, mode `700`: it holds the Homey token); a directory that Docker creates itself belongs to root and cannot be written. Give each installation its own directory.
 
 | File or directory | Contents |
 |---|---|
