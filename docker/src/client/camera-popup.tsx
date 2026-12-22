@@ -1,4 +1,5 @@
 import React from "react";
+import { useServerNow } from "./server-clock";
 
 /**
  * Camera popup shown on the dashboard when the backend publishes a `camera-popup`
@@ -54,6 +55,7 @@ function ActiveCameraPopup({ popup, locale, t, onClose }: ActiveProps) {
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
   const [status, setStatus] = React.useState<StreamStatus>("connecting");
   const [now, setNow] = React.useState(() => Date.now());
+  const serverNow = useServerNow();
 
   React.useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -174,7 +176,7 @@ function ActiveCameraPopup({ popup, locale, t, onClose }: ActiveProps) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [dismiss]);
 
-  const remaining = popup.expiresAt ? Math.max(0, Math.ceil((Date.parse(popup.expiresAt) - now) / 1000)) : null;
+  const remaining = popup.expiresAt && serverNow !== null ? Math.max(0, Math.ceil((Date.parse(popup.expiresAt) - serverNow) / 1000)) : null;
   React.useEffect(() => {
     // The backend also closes the popup at expiry; this keeps a missed event from leaving it open.
     if (remaining === 0) onClose();

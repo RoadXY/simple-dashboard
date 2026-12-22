@@ -1,4 +1,5 @@
 import React from "react";
+import { useServerNow } from "./server-clock";
 import { CAMERA_POPUP_SOUND_FILES, formatCountdown, type CameraPopupSound } from "./camera-popup";
 
 /**
@@ -36,6 +37,7 @@ type ActiveProps = Omit<Props, "popup"> & { popup: ImagePopupState };
 
 function ActiveImagePopup({ popup, locale, t, onClose }: ActiveProps) {
   const [now, setNow] = React.useState(() => Date.now());
+  const serverNow = useServerNow();
   const [loadFailed, setLoadFailed] = React.useState(false);
 
   React.useEffect(() => {
@@ -68,7 +70,7 @@ function ActiveImagePopup({ popup, locale, t, onClose }: ActiveProps) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [dismiss]);
 
-  const remaining = popup.expiresAt ? Math.max(0, Math.ceil((Date.parse(popup.expiresAt) - now) / 1000)) : null;
+  const remaining = popup.expiresAt && serverNow !== null ? Math.max(0, Math.ceil((Date.parse(popup.expiresAt) - serverNow) / 1000)) : null;
   React.useEffect(() => {
     // The backend also closes the popup at expiry; this keeps a missed event from leaving it open.
     if (remaining === 0) onClose();
