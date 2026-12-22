@@ -1623,7 +1623,7 @@ function ScheduleBlocklyEditor({ condition, schedule, onChange, onConditionChang
     });
     const ws = Blockly.inject(host.current, {
       toolbox,
-      // Icons and sounds come from our own server (scripts/copy-blockly-media.mjs).
+      // Icons and sounds come from our own server (scripts/copy-vendor-assets.mjs).
       media: "/blockly-media/",
       theme: homeyDarkTheme,
       trashcan: true,

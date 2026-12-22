@@ -11,3 +11,4 @@ docker/data/
 
 # Copied from the blockly package before each build
 docker/public/blockly-media/
+docker/public/api-docs/swagger-ui/

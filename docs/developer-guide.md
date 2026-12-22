@@ -342,7 +342,7 @@ Terms: **implemented** (in the code), **approved** (agreed, not built), **open**
 - **`settings-updated` sections:** notification and measurement-tile saves send `quick-actions`. Clients refresh on any value, so there is no functional impact, but the values should be made exact.
 - **Server messages:** the external `/api/v1` messages and startup or developer messages stay English by design. Add every new dashboard message to both languages in `messages.ts`; the tests fail if a language is missing.
 - **Weather:** the Weather settings page is implemented. The dashboard calls no external weather provider; the condition comes only from the API.
-- **Swagger UI:** `docker/public/api-docs/index.html` loads swagger-ui from unpkg.com. The rest of the dashboard runs fully locally. The same Swagger UI is published on GitHub Pages at `https://roadxy.github.io/simple-dashboard/`, which is the fallback when the container cannot reach the internet. Vendoring `swagger-ui-dist` is not planned.
+- **No internet at runtime:** the container fetches nothing from the internet. Blockly icons and sounds and Swagger UI are copied from the installed packages into `docker/public/` before each build (`scripts/copy-vendor-assets.mjs`), and `offline-assets.test.ts` fails when a page or stylesheet refers to a remote file. Building the image does need internet (`npm ci`). The Swagger UI published on GitHub Pages at `https://roadxy.github.io/simple-dashboard/` is a separate public site.
 
 ## 16. Documentation rules
 

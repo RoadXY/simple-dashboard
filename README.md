@@ -31,7 +31,7 @@ It has two parts:
 - Sounds for popups: stored in `docker/public/sounds`.
 - Fonts: the system font stack, with no web font download.
 - Live video: WebRTC from Homey to the browser through the dashboard server.
-- Exception: the Swagger UI at `/api-docs/` loads its CSS and JavaScript from unpkg.com.
+- API documentation: Swagger UI at `/api-docs/`, served by the container itself. A running container needs no internet.
 
 ## Documentation
 

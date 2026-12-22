@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Simple Dashboard API</title>
-  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+  <link rel="stylesheet" href="./swagger-ui/swagger-ui.css">
   <style>
     body { margin: 0; background: #fafafa; }
     .topbar { display: none; }
@@ -19,12 +19,14 @@
     <p>Searchable API reference generated from the version-controlled OpenAPI specification.</p>
   </header>
   <div id="swagger-ui"></div>
-  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script src="./swagger-ui/swagger-ui-bundle.js"></script>
   <script>
     window.onload = () => {
       window.ui = SwaggerUIBundle({
         url: "./openapi.yaml",
         dom_id: "#swagger-ui",
+        // No online validator badge: the page must not contact the internet.
+        validatorUrl: null,
         deepLinking: true,
         displayRequestDuration: true,
         persistAuthorization: false,
